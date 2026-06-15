@@ -2,7 +2,22 @@
 
 from __future__ import annotations
 
-from pydantic_settings import BaseSettings, SettingsConfigDict, YamlConfigSettingsSource
+import os
+from pathlib import Path
+
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    YamlConfigSettingsSource,
+)
+
+
+def get_env_file() -> Path:
+    env_file = os.getenv("PYTHON_TEMPLATE_CONFIG_FILE", None)
+    if env_file is not None:
+        return Path(env_file)
+    return Path().cwd() / "config.ini"
 
 
 class AppSettings(BaseSettings):
@@ -17,11 +32,11 @@ class AppSettings(BaseSettings):
     @classmethod
     def settings_customise_sources(
         cls,
-        settings_cls,
-        init_settings,
-        env_settings,
-        dotenv_settings,
-        file_secret_settings,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
     ):
         return (
             init_settings,  # CLI overrides
